@@ -27,8 +27,7 @@ SRC_DIR="www"
 DST_DIR="$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME"
 DST_DIR_WWW="$DST_DIR/www"
 COPY_HIDDEN=
-ORIG_IFS=$IFS
-IFS=$(echo -en "\n\b")
+# Note: IFS is intentionally left at its default; every path expansion below is quoted.
 
 if [[ -z "$BUILT_PRODUCTS_DIR" ]]; then
   echo "The script is meant to be run as an Xcode build step and relies on env variables set by Xcode."
@@ -59,5 +58,3 @@ fi
 
 # Copy the config.xml file.
 cp -f "${PROJECT_FILE_PATH%.xcodeproj}/config.xml" "$DST_DIR"
-
-IFS=$ORIG_IFS

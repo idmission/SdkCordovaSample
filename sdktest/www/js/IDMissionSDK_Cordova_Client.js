@@ -18,13 +18,13 @@ function callIdm_sdk_init() {
                 idm_log('callIdm_sdk_init - response - ' + response);
                 var parentElement = document.getElementById('initResultWrapper');
                 var respJson = JSON.parse(response);
-                parentElement.innerHTML = "SDK Initialization Status : " + (respJson.StatusMessage ? respJson.StatusMessage : respJson.statusMessage);
+                idm_setText(parentElement, "SDK Initialization Status : " + (respJson.StatusMessage ? respJson.StatusMessage : respJson.statusMessage));
             },
             function(error){
                 idm_log('callIdm_sdk_init - error - ' + error);
                 var parentElement = document.getElementById('initResultWrapper');
                 var respJson = JSON.parse(error);
-                parentElement.innerHTML = "SDK Initialization Status : " + (respJson.StatusMessage ? respJson.StatusMessage : respJson.statusMessage);
+                idm_setText(parentElement, "SDK Initialization Status : " + (respJson.StatusMessage ? respJson.StatusMessage : respJson.statusMessage));
             }
             );
 }
@@ -45,7 +45,7 @@ function callIdm_sdk_IdFront() {
                 idm_log('callIdm_sdk_IdFront - error - ' + error);
                 var parentElement = document.getElementById('frontResultWrapper');
                 var respJson = JSON.parse(error);
-                parentElement.innerHTML = "ID Front Capture Status : " + respJson.StatusMessage;
+                idm_setText(parentElement, "ID Front Capture Status : " + respJson.StatusMessage);
             }
             );
 }
@@ -65,7 +65,7 @@ function callIdm_sdk_IdBack() {
                 idm_log('callIdm_sdk_IdBack - error - ' + error);
                 var parentElement = document.getElementById('backResultWrapper');
                 var respJson = JSON.parse(error);
-                parentElement.innerHTML = "ID Back Capture Status : " + respJson.StatusMessage;
+                idm_setText(parentElement, "ID Back Capture Status : " + respJson.StatusMessage);
             }
             );
 }
@@ -85,7 +85,7 @@ function callIdm_sdk_detectFace() {
                 idm_log('callIdm_sdk_detectFace - error - ' + error);
                 var parentElement = document.getElementById('selfieResultWrapper');
                 var respJson = JSON.parse(error);
-                parentElement.innerHTML = "Selfie Capture Status : " + respJson.StatusMessage;
+                idm_setText(parentElement, "Selfie Capture Status : " + respJson.StatusMessage);
             }
             );
 }
@@ -105,7 +105,7 @@ function callIdm_sdk_CaptureSignature() {
                 idm_log('callIdm_sdk_CaptureSignature - error - ' + error);
                 var parentElement = document.getElementById('selfieResultWrapper');
                 var respJson = JSON.parse(error);
-                parentElement.innerHTML = "CaptureSignature Status : " + respJson.StatusMessage;
+                idm_setText(parentElement, "CaptureSignature Status : " + respJson.StatusMessage);
             }
             );
 }
@@ -123,13 +123,13 @@ function callIdm_sdk_recordVideo() {
                 idm_log('callIdm_sdk_recordVideo - response - ' + response);
                 var parentElement = document.getElementById('videoResultWrapper');
                 var respJson = JSON.parse(response);
-                parentElement.innerHTML = "Video Capture Status : " + respJson.statusMessage;
+                idm_setText(parentElement, "Video Capture Status : " + respJson.statusMessage);
             },
             function(error){
                 idm_log('callIdm_sdk_recordVideo - error - ' + error);
                 var parentElement = document.getElementById('videoResultWrapper');
                 var respJson = JSON.parse(error);
-                parentElement.innerHTML = "Video Capture Status : " + respJson.statusMessage;
+                idm_setText(parentElement, "Video Capture Status : " + respJson.statusMessage);
             }
             );
 }
@@ -148,13 +148,13 @@ function callIdm_sdk_getPermissions() {
                 idm_log('callIdm_sdk_getPermissions - response - ' + response);
                 var parentElement = document.getElementById('permissionsResultWrapper');
                 var respJson = JSON.parse(response);
-                parentElement.innerHTML = parentElement.innerHTML + "<br/>Video Capture Status : " + respJson.statusMessage;
+                idm_appendLine(parentElement, "Video Capture Status : " + respJson.statusMessage);
             },
             function(error){
                 idm_log('callIdm_sdk_getPermissions - error - ' + error);
                 var parentElement = document.getElementById('permissionsResultWrapper');
                 var respJson = JSON.parse(error);
-                parentElement.innerHTML = parentElement.innerHTML + "<br/>callIdm_sdk_getPermissions Capture Status : " + respJson.statusMessage;
+                idm_appendLine(parentElement, "callIdm_sdk_getPermissions Capture Status : " + respJson.statusMessage);
             }
             );
 }
@@ -176,21 +176,48 @@ function callIdm_sdk_processImageAndMatchFace() {
                 //Success Handler.
                 idm_log('callIdm_sdk_processImageAndMatchFace - response - ' + response);
                 var parentElement = document.getElementById('submitResultWrapper');
-                parentElement.innerHTML = "SDK Final Submission Status : " + response;
+                idm_setText(parentElement, "SDK Final Submission Status : " + response);
             },
             function(error){
                 idm_log('callIdm_sdk_processImageAndMatchFace - error - ' + error);
                 var parentElement = document.getElementById('submitResultWrapper');
-                parentElement.innerHTML = "SDK Final Submission Status : " + error;
+                idm_setText(parentElement, "SDK Final Submission Status : " + error);
             }
             );
 }
 
 
 function idm_createImage(imgStr, wrappingIdvId) {
-	var imgTag = '<img style="max-height: 50%; max-width: 80%;" src="data:image/jpeg;base64, ' + imgStr + '" />';
 	var parentElement = document.getElementById(wrappingIdvId);
-	parentElement.innerHTML = imgTag;
+	if (!parentElement) {
+		return;
+	}
+	// Only accept a base64 payload so the value cannot break out of the data: URL.
+	var base64 = String(imgStr == null ? '' : imgStr).replace(/\s/g, '');
+	if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+		idm_setText(parentElement, 'Invalid image data received.');
+		return;
+	}
+	var img = document.createElement('img');
+	img.style.maxHeight = '50%';
+	img.style.maxWidth = '80%';
+	img.src = 'data:image/jpeg;base64,' + base64;
+	parentElement.textContent = '';
+	parentElement.appendChild(img);
+}
+
+// Render SDK/plugin output as plain text only (never parsed as HTML).
+function idm_setText(element, text) {
+	if (element) {
+		element.textContent = String(text);
+	}
+}
+
+function idm_appendLine(element, text) {
+	if (element) {
+		element.appendChild(document.createElement('br'));
+		element.appendChild(document.createTextNode(String(text)));
+	}
 }
 
 

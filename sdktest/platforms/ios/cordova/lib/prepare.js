@@ -935,6 +935,10 @@ function getOrientationValue (platformConfig) {
 
         }
 */
+function isUnsafeKey (key) {
+    return key === '__proto__' || key === 'constructor' || key === 'prototype';
+}
+
 function processAccessAndAllowNavigationEntries (config) {
     const accesses = config.getAccesses();
     const allow_navigations = config.getAllowNavigations();
@@ -959,14 +963,14 @@ function processAccessAndAllowNavigationEntries (config) {
             };
             const obj = parseWhitelistUrlForATS(currentElement.href, options);
 
-            if (obj) {
+            if (obj && !isUnsafeKey(obj.Hostname)) {
                 // we 'union' duplicate entries
                 let item = previousReturn[obj.Hostname];
                 if (!item) {
                     item = {};
                 }
                 for (const o in obj) {
-                    if (Object.prototype.hasOwnProperty.call(obj, o)) {
+                    if (Object.prototype.hasOwnProperty.call(obj, o) && !isUnsafeKey(o)) {
                         item[o] = obj[o];
                     }
                 }

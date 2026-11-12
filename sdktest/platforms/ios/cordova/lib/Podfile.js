@@ -29,8 +29,8 @@ const {
 
 Podfile.FILENAME = 'Podfile';
 Podfile.declarationRegexpMap = {
-    'use_frameworks!': 'use[-_]frameworks!?',
-    'inhibit_all_warnings!': 'inhibit[-_]all[-_]warnings!?'
+    'use_frameworks!': /use[-_]frameworks!?/,
+    'inhibit_all_warnings!': /inhibit[-_]all[-_]warnings!?/
 };
 
 function Podfile (podFilePath, projectName, minDeploymentTarget) {
@@ -263,8 +263,7 @@ Podfile.prototype.removeDeclaration = function (declaration) {
 
 Podfile.proofDeclaration = declaration => {
     const list = Object.keys(Podfile.declarationRegexpMap).filter(key => {
-        const regexp = new RegExp(Podfile.declarationRegexpMap[key]);
-        return regexp.test(declaration);
+        return Podfile.declarationRegexpMap[key].test(declaration);
     });
     if (list.length > 0) {
         return list[0];

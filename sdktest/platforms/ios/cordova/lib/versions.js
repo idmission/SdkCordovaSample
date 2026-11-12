@@ -26,7 +26,8 @@ const semver = require('semver');
 function fetchSdkVersionByType (sdkType) {
     return spawn('xcodebuild', ['-showsdks'])
         .then(output => {
-            const regexSdk = new RegExp(`^${sdkType} \\d`);
+            const escapedSdkType = String(sdkType).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regexSdk = new RegExp(`^${escapedSdkType} \\d`);
 
             const versions = output.split('\n')
                 .filter(line => line.trim().match(regexSdk))

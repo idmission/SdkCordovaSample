@@ -51,7 +51,7 @@ function parseProjectFile (locations) {
     const frameworks_file = path.join(project_dir, 'frameworks.json');
     let frameworks = {};
     try {
-        frameworks = require(frameworks_file);
+        frameworks = JSON.parse(fs.readFileSync(frameworks_file, 'utf8'));
     } catch (e) { }
 
     const xcode_dir = path.dirname(plist_file);

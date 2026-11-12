@@ -53,7 +53,7 @@ function setupEvents (externalEventEmitter) {
 }
 
 function getVariableSpec (spec, options) {
-    return spec.includes('$') ? options.cli_variables[spec.replace('$', '')] : spec;
+    return spec.includes('$') ? options.cli_variables[spec.replace(/\$/g, '')] : spec;
 }
 
 /**

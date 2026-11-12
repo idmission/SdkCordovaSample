@@ -116,8 +116,9 @@ BridgingHeader.prototype.__parseForBridgingHeader = function (text) {
     return list;
 };
 
-function preg_quote (str, delimiter) {
-    return (`${str}`).replace(new RegExp(`[.\\\\+*?\\[\\^\\]$(){}=!<>|:\\${delimiter || ''}-]`, 'g'), '\\$&');
+function preg_quote (str) {
+    // Escape all RegExp metacharacters so header_path is matched literally.
+    return (`${str}`).replace(/[.\\+*?[\]^$(){}=!<>|:\/-]/g, '\\$&');
 }
 
 module.exports.BridgingHeader = BridgingHeader;

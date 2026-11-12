@@ -50,11 +50,13 @@ const handlers = {
             const src = obj.src;
             let target = obj.target;
             const srcFile = path.resolve(plugin.dir, src);
+            assertInsideDir(plugin.dir, srcFile, plugin.id);
 
             if (!target) {
                 target = path.basename(src);
             }
             const destFile = path.resolve(project.resources_dir, target);
+            assertInsideDir(project.resources_dir, destFile, plugin.id);
 
             if (!fs.existsSync(srcFile)) {
                 throw new CordovaError(`Cannot find resource file "${srcFile}" for plugin ${plugin.id} in iOS platform`);
@@ -74,6 +76,7 @@ const handlers = {
                 target = path.basename(src);
             }
             const destFile = path.resolve(project.resources_dir, target);
+            assertInsideDir(project.resources_dir, destFile, plugin.id);
 
             project.xcode.removeResourceFile(path.join('Resources', target));
             fs.removeSync(destFile);
@@ -231,6 +234,14 @@ module.exports.getUninstaller = type => {
 
     events.emit('warn', `<${type}> is not supported for iOS plugins`);
 };
+
+// Reject plugin.xml paths that would read/write outside the expected directory.
+function assertInsideDir (baseDir, candidate, pluginId) {
+    const relative = path.relative(path.resolve(baseDir), path.resolve(candidate));
+    if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
+        throw new CordovaError(`Plugin ${pluginId} references a path outside of "${baseDir}": "${candidate}"`);
+    }
+}
 
 function installHelper (type, obj, plugin_dir, project_dir, plugin_id, options, project) {
     const srcFile = path.resolve(plugin_dir, obj.src);
