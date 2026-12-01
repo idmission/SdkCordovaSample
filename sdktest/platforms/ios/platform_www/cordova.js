@@ -576,6 +576,10 @@ function include (parent, objects, clobber, merge) {
  */
 function recursiveMerge (target, src) {
     for (var prop in src) {
+        // Guard against prototype pollution.
+        if (prop === '__proto__' || prop === 'constructor' || prop === 'prototype') {
+            continue;
+        }
         if (Object.prototype.hasOwnProperty.call(src, prop)) {
             if (target.prototype && target.prototype.constructor === target) {
                 // If the target object is a constructor override off prototype.
@@ -1891,7 +1895,7 @@ function findCordovaPath () {
     var term = '/cordova.js';
     for (var n = scripts.length - 1; n > -1; n--) {
         var src = scripts[n].src.replace(/\?.*$/, ''); // Strip any query param (CB-6007).
-        if (src.indexOf(term) === (src.length - term.length)) {
+        if (src.length >= term.length && src.slice(-term.length) === term) {
             path = src.substring(0, src.length - term.length) + '/';
             break;
         }

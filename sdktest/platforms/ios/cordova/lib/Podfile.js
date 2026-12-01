@@ -167,7 +167,8 @@ Podfile.prototype.__parseForPods = function (text) {
 };
 
 Podfile.prototype.escapeSingleQuotes = function (string) {
-    return string.replace(/'/g, '\\\'');
+    // Escape backslashes first so they cannot neutralise the quote escaping.
+    return string.replace(/\\/g, '\\\\').replace(/'/g, '\\\'');
 };
 
 Podfile.prototype.getTemplate = function () {

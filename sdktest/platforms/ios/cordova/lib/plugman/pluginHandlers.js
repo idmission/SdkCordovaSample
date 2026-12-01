@@ -310,7 +310,7 @@ function uninstallHelper (type, obj, project_dir, plugin_id, options, project) {
     }
 }
 
-const pathSepFix = new RegExp(path.sep.replace(/\\/, '\\\\'), 'g');
+const pathSepFix = new RegExp(path.sep.replace(/\\/g, '\\\\'), 'g');
 function fixPathSep (file) {
     return file.replace(pathSepFix, '/');
 }
